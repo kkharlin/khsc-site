@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Качественный сон</title>
 <meta name="description" content="Качественный сон скоро будет начинаться тут.">
-<meta name="theme-color" content="#e9ebee">
+<meta name="theme-color" content="#26181d">
 <link rel="canonical" href="https://sleep.kharlin.com/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -19,12 +19,13 @@
 @font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-cyrillic-300.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-latin-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 :root {
-  --page: #e9ebee;
-  --ink: #50565f;
-  --soft: #686e78;   /* placeholder */
-  --line: #b4b9c1;
-  --ghost: #cbcfd5;  /* the consent link: almost the page itself, on purpose */
-  --cloud: #f4f4f4;  /* what the words turn into */
+  color-scheme: dark;
+  --page: #26181d;
+  --ink: #ecdacd;
+  --soft: #c2a497;   /* placeholder */
+  --line: #7d5750;
+  --ghost: #8a5143;  /* the consent link: almost the page itself, on purpose */
+  --cloud: #c98d76;  /* what the words turn into */
 }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--page); } html, body { height: 100%; }
@@ -43,6 +44,8 @@ form { position: relative; margin-top: 2.75rem; }
 .field:focus-within { border-color: var(--ink); }
 input, button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: .6rem 0; }
 #contact { flex: 1; min-width: 0; outline: 0; caret-color: var(--soft); }
+/* the browser's own light background for saved values would break the dark page */
+#contact:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
 #contact::placeholder { color: var(--soft); opacity: .9; }
 button { padding-left: 1.25rem; cursor: pointer; transition: opacity .5s; }
 button:hover { opacity: .6; }
@@ -68,15 +71,15 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 .consent { transition: opacity 1.5s; }
 .asleep .consent { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
 
-#thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.4); transform: translateY(.75rem) scale(.92); transition: opacity 1.4s ease, filter 1.4s ease, transform 2.4s ease-out; pointer-events: none; }
-.done #thanks { opacity: .85; filter: blur(0) saturate(.4); transform: none; }
+#thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.6); transform: translateY(.75rem) scale(.92); transition: opacity 1.4s ease, filter 1.4s ease, transform 2.4s ease-out; pointer-events: none; }
+.done #thanks { opacity: .85; filter: blur(0) saturate(.6); transform: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 30rem) { body { font-size: 1.25rem; } }
 @media (max-height: 26rem) { .consent { position: static; margin-top: 3.5rem; } body { padding-bottom: 1rem; } }
 @media (prefers-reduced-motion: reduce) {
   .puff, .asleep .puff, .asleep .field.puff { transform: none; filter: none; transition: opacity 1.2s; }
-  #thanks, .done #thanks { transform: none; filter: saturate(.4); transition: opacity 1.5s; }
+  #thanks, .done #thanks { transform: none; filter: saturate(.6); transition: opacity 1.5s; }
 }
 </style>
 </head>
@@ -154,20 +157,21 @@ void main(){
   vec2 drift = vec2(t * .022, -t * .006);
   vec2 w = vec2(fbm(p * .8 + drift * 1.5), fbm(p * .8 + 5.2 - drift)) * .55;
 
-  // white and pale blue at first; "calm" = the clouds have arrived; "warm" = the sun goes down: cream, peach, rose. Never dark
-  float low = 1. - uv.y;                                     // the light comes from the horizon
+  // a very deep sunset: plum above, embers at the horizon. "calm" = the clouds have arrived; "warm" = the last light flares up
+  float low = 1. - uv.y;
   float w1 = smoothstep(0., .55, warm), w2 = smoothstep(.35, 1., warm);
-  vec3 white = vec3(.945, .949, .953);
-  vec3 blue  = vec3(.847, .867, .890);
-  vec3 lit   = mix(white, vec3(.953, .933, .906), w1);
-  lit        = mix(lit, mix(vec3(.937, .898, .882), vec3(.945, .878, .812), low), w2);
-  vec3 shade = mix(vec3(.776, .804, .835), vec3(.808, .831, .859), calm);
-  shade      = mix(shade, mix(vec3(.867, .843, .839), vec3(.894, .831, .776), low), w1);
-  shade      = mix(shade, mix(vec3(.800, .733, .757), vec3(.871, .722, .651), low), w2);
+  vec3 lit   = mix(vec3(.392, .216, .247), vec3(.604, .318, .247), low);
+  lit        = mix(lit, mix(vec3(.459, .231, .255), vec3(.714, .376, .247), low), w1);
+  lit        = mix(lit, mix(vec3(.498, .224, .247), vec3(.796, .420, .247), low), w2);
+  vec3 shade = mix(vec3(.216, .118, .153), vec3(.365, .176, .157), low);
+  shade      = mix(shade, mix(vec3(.208, .102, .145), vec3(.400, .169, .137), low), w1);
+  shade      = mix(shade, mix(vec3(.196, .086, .133), vec3(.424, .157, .118), low), w2);
 
-  // before the click: large blurred light blue areas on white, hardly moving
+  // before the click: dark, with large blurred warmer areas, hardly moving
   float d0 = fbm(p * .42 + drift * .8 + w * .35);
-  vec3 col = mix(white, blue, smoothstep(.34, .74, d0) * .85);
+  vec3 dark = mix(vec3(.145, .082, .118), vec3(.251, .118, .118), low);
+  vec3 glow = mix(vec3(.235, .122, .157), vec3(.400, .180, .141), low);
+  vec3 col  = mix(dark, glow, smoothstep(.30, .74, d0));
 
   // two layers come from the edges: a far one, then a near, bigger and quicker one
   for (int k = 0; k < 2; k++){
@@ -186,7 +190,7 @@ void main(){
   col = mix(col, lit, (.10 + .07 * sin(t * .628)) * calm);
   // the sun itself: a wide soft glow at the bottom
   vec2 sun = (uv - vec2(.5, .06 - .10 * w2)) * vec2(size.x / size.y, 1.);
-  col = mix(col, vec3(.945, .855, .745), exp(-dot(sun, sun) * 4.5) * .50 * w1);
+  col = mix(col, vec3(.902, .455, .259), exp(-dot(sun, sun) * 5.) * (.20 + .06 * calm + .12 * w1));
   col += (hash(gl_FragCoord.xy + fract(t)) - .5) / 180.;
   gl_FragColor = vec4(col, 1.);
 }`;
@@ -222,8 +226,8 @@ if (gl) {
 }
 if (!draw) {
   // no WebGL: still light blue areas, then a white mist over them
-  canvas.style.background = 'radial-gradient(60% 45% at 20% 25%, #d8dde3, transparent), radial-gradient(55% 50% at 85% 70%, #dadfe5, transparent), #f1f2f3';
-  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; root.style.background = `rgb(${[233, 235, 238].map((c, i) => Math.round(c + ([228, 206, 194][i] - c) * sky.warm))})`; };
+  canvas.style.background = 'radial-gradient(90% 55% at 50% 105%, #7a4030, transparent), radial-gradient(60% 45% at 20% 30%, #382128, transparent), #21151b';
+  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; root.style.background = `rgb(${[38, 24, 29].map((c, i) => Math.round(c + ([96, 42, 34][i] - c) * sky.warm))})`; };
 }
 
 const moves = {};

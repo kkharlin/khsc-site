@@ -7,6 +7,6 @@ Placeholder page of the sleep course: one text, one field, the button «Жду»
 - Contacts go to `POST https://meqbot.kharlin.com/api/waitlist` (repo `sleep_bot`, package `waitlist`). It accepts calls only from https://sleep.kharlin.com. The rules for a contact are in both places: `clean()` here and `Contact.parse()` there.
 - `?from=pdf` in the address is saved with the contact as its source.
 
-The site is served by the bot's VPS. After a change is in `main`: `bash ~/reps-p/sleep_bot/deploy/prod/site.sh` on the Mac.
+Hosting: GitHub Pages, branch `main`, root. A push to `main` is live in a minute or two. `CNAME` keeps the domain: don't delete it.
 
 Open it locally: `python3 -m http.server 8123`, then http://localhost:8123. Sending fails there, unless the server is started with `SITE_ORIGIN=http://localhost:8123` and `API` points to it.
