@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Качественный сон</title>
 <meta name="description" content="Качественный сон скоро будет начинаться тут.">
-<meta name="theme-color" content="#26181d">
+<meta name="theme-color" content="#020409">
 <link rel="canonical" href="https://sleep.kharlin.com/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -20,12 +20,12 @@
 @font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-latin-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 :root {
   color-scheme: dark;
-  --page: #26181d;
-  --ink: #ecdacd;
-  --soft: #c2a497;   /* placeholder */
-  --line: #7d5750;
-  --ghost: #8a5143;  /* the consent link: almost the page itself, on purpose */
-  --cloud: #c98d76;  /* what the words turn into */
+  --page: #020409;   /* almost black, with a drop of blue */
+  --ink: #cfd2dc;
+  --soft: #7b8096;   /* placeholder */
+  --line: #2a2f43;
+  --ghost: #2a2f45;  /* the consent link: almost the page itself, on purpose */
+  --puff: #4d5478;   /* what the words turn into */
 }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--page); } html, body { height: 100%; }
@@ -35,7 +35,15 @@ body {
   font: 300 1.375rem/1.6 Geologica, "Segoe UI", system-ui, sans-serif; color: var(--ink);
   -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 }
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#night { position: fixed; inset: 0; z-index: -1; }
+#night canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2.5s; }
+#night.on canvas { opacity: 1; }
+/* most stars are still, two groups of the brighter ones glimmer */
+#night.on canvas + canvas { animation: glimmer 5s ease-in-out 2.5s infinite; }
+#night.on canvas + canvas + canvas { animation-duration: 7.3s; animation-delay: 3.5s; }
+/* a star that flares up: a hot point with a soft glow */
+#night i { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; opacity: 0; background: radial-gradient(closest-side, #fff 0 5%, rgba(var(--c), .85) 9%, rgba(var(--c), .3) 20%, rgba(var(--c), .09) 45%, transparent); }
+@keyframes glimmer { 30% { opacity: .62; } 45% { opacity: .9; } 70% { opacity: .5; } }
 main { min-width: 0; }
 h1 { font: inherit; text-wrap: pretty; }
 
@@ -58,13 +66,13 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 .consent a:hover, .consent a:focus-visible { color: var(--soft); }
 
 /* falling asleep: every word loses focus, pales and floats up like a puff; back the same way if sending fails */
-.puff { display: inline-block; transition: transform 1.2s ease-out, filter 1.2s ease-out, opacity 1.2s ease-out, color 1.2s; }
+.puff { display: inline-block; transition: transform 1.2s ease-out, filter 1.2s ease-out, opacity 1.2s ease-out, color 1.2s, border-color .6s; }
 .asleep .puff {
-  color: var(--cloud); opacity: 0; filter: blur(14px);
+  color: var(--puff); opacity: 0; filter: blur(14px);
   transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r));
-  transition: transform 3s cubic-bezier(.3,.1,.4,1) var(--d), filter 2.3s ease-in var(--d), opacity 1.9s ease-in calc(var(--d) + .4s), color 1.5s ease-in var(--d);
+  transition: transform 3s cubic-bezier(.3,.1,.4,1) var(--d), filter 2.3s ease-in var(--d), opacity 1.9s ease-in calc(var(--d) + .4s), color 1.5s ease-in var(--d), border-color 1.2s;
 }
-.field.puff { display: flex; }
+.field.puff { display: flex; --d: .35s; }   /* without --d the whole transition is invalid and the field vanishes at once */
 .asleep .field.puff { transform: translateY(-1.5rem) scale(1.06); }
 .asleep main, .asleep .consent { pointer-events: none; }
 .asleep main { visibility: hidden; transition: visibility 0s 4s; }
@@ -72,7 +80,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 .asleep .consent { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
 
 #thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.6); transform: translateY(.75rem) scale(.92); transition: opacity 1.4s ease, filter 1.4s ease, transform 2.4s ease-out; pointer-events: none; }
-.done #thanks { opacity: .85; filter: blur(0) saturate(.6); transform: none; }
+.done #thanks { opacity: .78; filter: blur(0) saturate(.6); transform: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 30rem) { body { font-size: 1.25rem; } }
@@ -80,6 +88,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 @media (prefers-reduced-motion: reduce) {
   .puff, .asleep .puff, .asleep .field.puff { transform: none; filter: none; transition: opacity 1.2s; }
   #thanks, .done #thanks { transform: none; filter: saturate(.6); transition: opacity 1.5s; }
+  #night.on canvas + canvas, #night.on canvas + canvas + canvas { animation: none; }
 }
 </style>
 <!-- Yandex.Metrika counter -->
@@ -97,7 +106,7 @@ ym(115196622, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 </head>
 <body>
 <noscript><div><img src="https://mc.yandex.ru/watch/115196622" style="position:absolute; left:-9999px;" alt=""></div></noscript>
-<canvas id="sky" aria-hidden="true"></canvas>
+<div id="night" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
 <main>
   <h1 id="text">Качественный сон скоро будет начинаться тут. Оставьте свой email или Телеграм&nbsp;ник, и&nbsp;мы свяжемся, когда будет готово</h1>
   <form id="form" novalidate>
@@ -137,142 +146,60 @@ document.querySelectorAll('#text .puff').forEach(s => {
   s.style.setProperty('--d', (Math.random() * .7).toFixed(2) + 's');
 });
 
-/* ---------- sky ---------- */
-const FRAG = `
-precision highp float;
-uniform vec2 size; uniform float t, cover, calm, warm;
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
-}
-const mat2 R = mat2(.8, .6, -.6, .8);
-float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * noise(p); p = R * p * 2.03 + 7.1; a *= .5; } return s / .97; }
-// soft round puffs: the nearest of scattered balls, smoothed, so there are no creases
-float puffs(vec2 p){
-  vec2 i = floor(p), f = fract(p); float s = 0.;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
-    vec2 g = vec2(x, y), c = g + .5 + .42 * (vec2(hash(i + g), hash(i + g + 31.7)) - .5) * 2. - f;
-    s += exp(-5.5 * dot(c, c));
+/* ---------- stars ---------- */
+const night = $('night');
+let nightFor = '', flares = [];
+/** Points of light as the eye sees them: very many faint ones, very few bright, slightly blue, white or warm, denser along the Milky Way. */
+function drawNight() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
+  nightFor = w + 'x' + h;
+  const box = (e, m) => { const b = document.querySelector(e).getBoundingClientRect(); return (x, y) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) / m; };
+  const fromText = box('main', 70), fromLink = box('.consent a', 24);
+  const layers = [...night.querySelectorAll('canvas')].map(c => { c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr); return g; });
+  flares = [];
+  let seed = 42;
+  const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const unit = Math.max(Math.min(w, h * .9), h * .55) / 2.1;
+  const count = Math.round(w * h / 520);
+  for (let i = 0; i < count; i++) {
+    const x = r() * w, y = r() * h, u = r(), tint = r(), keep = r(), group = r();
+    const band = ((x - w / 2) / unit * .56 - (y - h / 2) / unit * .83) - .35;
+    if (keep > .38 + .62 * Math.exp(-band * band * 5)) continue;
+    let f = .15 / (u + .03);                                                          // brightness: twice as bright = half as many
+    f *= 1 - .35 * y / h;                                                               // the air near the horizon dims them
+    f = Math.min(f, .2 + 2.2 * Math.min(1, fromText(x, y)) ** 2, .12 + 4 * fromLink(x, y));  // near the letters only the faintest: no false dots and commas
+    const c = f < .3 ? '214,222,245' : tint < .4 ? '196,212,255' : tint < .8 ? '240,243,255' : tint < .94 ? '255,240,220' : '255,214,176';
+    const g = layers[f > .45 ? 1 + (group > .5) : 0];
+    if (f > .35 && fromText(x, y) > .5 && fromLink(x, y) > 1) flares.push([x, y, c]);
+    if (f > .9) {                                                                       // the brightest have a soft glow
+      const R = 2 + f * 1.1, glow = g.createRadialGradient(x, y, 0, x, y, R);
+      glow.addColorStop(0, `rgba(${c},.42)`); glow.addColorStop(.35, `rgba(${c},.11)`); glow.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = glow; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
+    g.fillStyle = `rgba(${c},${Math.min(1, f).toFixed(3)})`;
+    g.beginPath(); g.arc(x, y, .52 + .13 * Math.min(5, f), 0, 7); g.fill();
   }
-  return 1. - exp(-1.25 * s);
+  night.classList.add('on');
 }
-float cloud(vec2 p, vec2 w){
-  vec2 q = p + w;
-  float big = fbm(q * .9);
-  float heap = puffs(q * 1.15) * .5 + puffs(R * q * 2.3 + 4.1) * .3 + puffs(R * R * q * 4.7 + 9.2) * .2;
-  return big * .5 + heap * .55;
-}
-void main(){
-  vec2 uv = gl_FragCoord.xy / size;
-  float unit = min(size.x, size.y * .9);
-  vec2 p = (gl_FragCoord.xy - size * .5) / max(unit, size.y * .55) * 2.1;
-  float edge = length((uv - .5) * vec2(1.5, 1.7));          // 0 in the middle, about 1 at the edges
-  vec2 drift = vec2(t * .022, -t * .006);
-  vec2 w = vec2(fbm(p * .8 + drift * 1.5), fbm(p * .8 + 5.2 - drift)) * .55;
+Promise.race([document.fonts.ready, wait(800)]).then(drawNight);   // the place of the text must be known
+addEventListener('resize', () => {
+  const [w, h] = nightFor.split('x').map(Number);
+  if (w && (innerWidth !== w || innerHeight > h)) drawNight();     // not when the phone keyboard makes the window lower
+});
 
-  // a very deep sunset: plum above, embers at the horizon. "calm" = the clouds have arrived; "warm" = the last light flares up
-  float low = 1. - uv.y;
-  float w1 = smoothstep(0., .55, warm), w2 = smoothstep(.35, 1., warm);
-  vec3 lit   = mix(vec3(.392, .216, .247), vec3(.604, .318, .247), low);
-  lit        = mix(lit, mix(vec3(.459, .231, .255), vec3(.714, .376, .247), low), w1);
-  lit        = mix(lit, mix(vec3(.498, .224, .247), vec3(.796, .420, .247), low), w2);
-  vec3 shade = mix(vec3(.216, .118, .153), vec3(.365, .176, .157), low);
-  shade      = mix(shade, mix(vec3(.208, .102, .145), vec3(.400, .169, .137), low), w1);
-  shade      = mix(shade, mix(vec3(.196, .086, .133), vec3(.424, .157, .118), low), w2);
-
-  // before the click: dark, with large blurred warmer areas, hardly moving
-  float d0 = fbm(p * .42 + drift * .8 + w * .35);
-  vec3 dark = mix(vec3(.145, .082, .118), vec3(.251, .118, .118), low);
-  vec3 glow = mix(vec3(.235, .122, .157), vec3(.400, .180, .141), low);
-  vec3 col  = mix(dark, glow, smoothstep(.30, .74, d0));
-
-  // two layers come from the edges: a far one, then a near, bigger and quicker one
-  for (int k = 0; k < 2; k++){
-    float fk = float(k);
-    float c = clamp(cover * 1.45 - fk * .45, 0., 1.);
-    vec2 in_ = (uv - .5) * (1. - c) * 1.3;                      // they slide inwards
-    vec2 q = (p + in_) * (1.15 - fk * .42) + drift * (1. + fk * .9) + fk * 13.7;
-    float d = cloud(q, w * (1. - fk * .25));
-    float up = cloud(q + vec2(-.12, .22), w * (1. - fk * .25)); // light from above, a little from the left
-    float lim = mix(1.18, -.12, c) - (edge - .45) * .55 * (1. - c * .6);
-    float a = smoothstep(lim, lim + .42, d) * (k == 0 ? .95 : .9);
-    float l = clamp(.56 + (d - up) * 1.85 + (d - .55) * .5, 0., 1.);
-    col = mix(col, mix(shade, lit, l), a);
+/** Every 3 s a few random stars get very bright for a moment and fade again. */
+setInterval(() => {
+  if (document.hidden || still.matches || !flares.length) return;
+  const n = (innerWidth > 700 ? 3 : 2) - (Math.random() < .4);
+  for (let k = 0; k < n; k++) {
+    const [x, y, c] = flares[Math.floor(Math.random() * flares.length)], size = .7 + Math.random() * .5;
+    const star = document.createElement('i');
+    star.style.cssText = `left:${x}px;top:${y}px;--c:${c}`;
+    night.append(star);
+    star.animate([{ opacity: 0, transform: `scale(${size * .5})` }, { opacity: 1, transform: `scale(${size})`, offset: .35 }, { opacity: 0, transform: `scale(${size * .5})` }],
+      { duration: 2200 + Math.random() * 800, delay: Math.random() * 900, easing: 'ease-in-out' }).onfinish = () => star.remove();
   }
-  // slow breath: 5 s in, 5 s out
-  col = mix(col, lit, (.10 + .07 * sin(t * .628)) * calm);
-  // the sun itself: a wide soft glow at the bottom
-  vec2 sun = (uv - vec2(.5, .06 - .10 * w2)) * vec2(size.x / size.y, 1.);
-  col = mix(col, vec3(.902, .455, .259), exp(-dot(sun, sun) * 5.) * (.20 + .06 * calm + .12 * w1));
-  col += (hash(gl_FragCoord.xy + fract(t)) - .5) / 180.;
-  gl_FragColor = vec4(col, 1.);
-}`;
-
-const sky = { cover: 0, calm: 0, warm: 0, t: Math.random() * 400 };
-const canvas = $('sky');
-const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-let draw = null;
-
-if (gl) {
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(pr);
-  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
-    const a = gl.getAttribLocation(pr, 'a');
-    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), t: u('t'), cover: u('cover'), calm: u('calm'), warm: u('warm') };
-    draw = () => {
-      // clouds are soft: half of the CSS size is enough and keeps phones cool
-      const k = Math.min(.5, 720 / Math.max(innerWidth, innerHeight));
-      const w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-      gl.uniform2f(U.size, w, h); gl.uniform1f(U.t, sky.t); gl.uniform1f(U.cover, sky.cover); gl.uniform1f(U.calm, sky.calm); gl.uniform1f(U.warm, sky.warm);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-  }
-}
-if (!draw) {
-  // no WebGL: still light blue areas, then a white mist over them
-  canvas.style.background = 'radial-gradient(90% 55% at 50% 105%, #7a4030, transparent), radial-gradient(60% 45% at 20% 30%, #382128, transparent), #21151b';
-  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; root.style.background = `rgb(${[38, 24, 29].map((c, i) => Math.round(c + ([96, 42, 34][i] - c) * sky.warm))})`; };
-}
-
-const moves = {};
-const ease = x => x * x * (3 - 2 * x);
-function go(name, to, seconds, delay = 0, curve = ease) {
-  moves[name] = { from: null, to, seconds, curve, at: performance.now() / 1000 + delay };
-}
-let last = 0, shown = 0;
-function step(now) {
-  for (const [name, m] of Object.entries(moves)) {
-    if (now < m.at) continue;
-    if (m.from === null) m.from = sky[name];
-    const x = Math.min(1, (now - m.at) / m.seconds);
-    sky[name] = m.from + (m.to - m.from) * m.curve(x);
-    if (x === 1) delete moves[name];
-  }
-  draw();
-}
-function loop(ms) {
-  requestAnimationFrame(loop);
-  const now = ms / 1000, dt = Math.min(.1, now - last);
-  last = now;
-  const busy = Object.keys(moves).length > 0;
-  if (!still.matches) sky.t += dt * (1 + 5 * sky.cover * (1 - sky.calm)); // the clouds hurry in, then slow down
-  if (!busy && now - shown < 1 / 31) return;  // 30 frames are enough for a quiet sky
-  if (still.matches && !busy && shown && canvas.dataset.w == innerWidth + 'x' + innerHeight) return;
-  canvas.dataset.w = innerWidth + 'x' + innerHeight;
-  shown = now; step(now);
-}
-if (!window.__manual) requestAnimationFrame(loop);
-canvas.addEventListener('webglcontextlost', () => { draw = () => {}; });
+}, 3000);
 
 /* ---------- contact ---------- */
 /** The contact as the server keeps it, or null. The server checks it again by the same rules. */
@@ -314,16 +241,13 @@ $('form').addEventListener('submit', async e => {
   sleeping = true;
   document.activeElement.blur();               // closes the phone keyboard
   root.classList.add('asleep');
-  go('cover', 1, 4.2, .3); go('calm', 1, 3, 2.8);   // words are gone at 3 s, the clouds are full at 4.5 s
-  go('warm', 1, 26, 2.6, x => 1 - (1 - x) ** 1.6);               // the sunset: quicker at first, then slower and slower
   try {
     await Promise.all([(window.__send || send)(contact), wait(still.matches ? 1200 : 2250)]);
     root.classList.add('done');
     $('said').textContent = 'Спасибо, мы свяжемся';
     if (window.ym) ym(115196622, 'reachGoal', 'waitlist');
   } catch (err) {
-    go('cover', 0, 2.4); go('calm', 0, 1.6); go('warm', 0, 1.6);   // the clouds part, the form comes back with the text in it
-    root.classList.remove('asleep');
+    root.classList.remove('asleep');             // the form comes back with the text in it
     sleeping = false;
     await wait(1200);
     say(err.message === '400' ? 'Проверьте: нужен email или ник, например @anna'
