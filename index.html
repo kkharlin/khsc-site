@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Качественный сон</title>
 <meta name="description" content="Качественный сон скоро будет начинаться тут.">
-<meta name="theme-color" content="#eef4fa">
+<meta name="theme-color" content="#f5f8fc">
 <link rel="canonical" href="https://sleep.kharlin.com/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -19,11 +19,11 @@
 @font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-cyrillic-300.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-latin-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 :root {
-  --page: #eef4fa;
+  --page: #f5f8fc;
   --ink: #465467;
   --soft: #64738a;   /* placeholder */
-  --line: #b3c3d6;
-  --ghost: #ccd9e7;  /* the consent link: almost the page itself, on purpose */
+  --line: #bccadb;
+  --ghost: #d3dde8;  /* the consent link: almost the page itself, on purpose */
   --cloud: #ffffff;  /* what the words turn into */
 }
 * { box-sizing: border-box; margin: 0; }
@@ -68,7 +68,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 .consent { transition: opacity 1.5s; }
 .asleep .consent { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
 
-#thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.55); transform: translateY(.75rem) scale(.92); transition: opacity 2.4s ease, filter 2.4s ease, transform 4s ease-out; pointer-events: none; }
+#thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.55); transform: translateY(.75rem) scale(.92); transition: opacity 1.4s ease, filter 1.4s ease, transform 2.4s ease-out; pointer-events: none; }
 .done #thanks { opacity: .85; filter: blur(0) saturate(.55); transform: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -123,7 +123,7 @@ document.querySelectorAll('#text .puff').forEach(s => {
 /* ---------- sky ---------- */
 const FRAG = `
 precision highp float;
-uniform vec2 size; uniform float t, cover, calm;
+uniform vec2 size; uniform float t, cover, calm, warm;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
@@ -154,11 +154,16 @@ void main(){
   vec2 drift = vec2(t * .022, -t * .006);
   vec2 w = vec2(fbm(p * .8 + drift * 1.5), fbm(p * .8 + 5.2 - drift)) * .55;
 
-  // everything is white and light blue; "calm" = the clouds have arrived: whiter and softer, never darker
+  // white and pale blue at first; "calm" = the clouds have arrived; "warm" = the sun goes down: cream, peach, rose. Never dark
+  float low = 1. - uv.y;                                     // the light comes from the horizon
+  float w1 = smoothstep(0., .55, warm), w2 = smoothstep(.35, 1., warm);
   vec3 white = vec3(.992, .996, 1.);
-  vec3 blue  = vec3(.835, .902, .965);
-  vec3 lit   = white;
-  vec3 shade = mix(vec3(.760, .840, .922), vec3(.800, .874, .948), calm);
+  vec3 blue  = vec3(.898, .936, .972);
+  vec3 lit   = mix(white, vec3(1., .976, .937), w1);
+  lit        = mix(lit, mix(vec3(1., .949, .918), vec3(1., .918, .820), low), w2);
+  vec3 shade = mix(vec3(.832, .888, .940), vec3(.862, .908, .952), calm);
+  shade      = mix(shade, mix(vec3(.957, .914, .898), vec3(.984, .882, .800), low), w1);
+  shade      = mix(shade, mix(vec3(.894, .796, .835), vec3(.984, .741, .620), low), w2);
 
   // before the click: large blurred light blue areas on white, hardly moving
   float d0 = fbm(p * .42 + drift * .8 + w * .35);
@@ -178,12 +183,15 @@ void main(){
     col = mix(col, mix(shade, lit, l), a);
   }
   // slow breath: 5 s in, 5 s out
-  col = mix(col, white, (.10 + .07 * sin(t * .628)) * calm);
+  col = mix(col, lit, (.10 + .07 * sin(t * .628)) * calm);
+  // the sun itself: a wide soft glow at the bottom
+  vec2 sun = (uv - vec2(.5, .06 - .10 * w2)) * vec2(size.x / size.y, 1.);
+  col = mix(col, vec3(1., .886, .722), exp(-dot(sun, sun) * 4.5) * .55 * w1);
   col += (hash(gl_FragCoord.xy + fract(t)) - .5) / 180.;
   gl_FragColor = vec4(col, 1.);
 }`;
 
-const sky = { cover: 0, calm: 0, t: Math.random() * 400 };
+const sky = { cover: 0, calm: 0, warm: 0, t: Math.random() * 400 };
 const canvas = $('sky');
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
 let draw = null;
@@ -201,13 +209,13 @@ if (gl) {
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
     const a = gl.getAttribLocation(pr, 'a');
     gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), t: u('t'), cover: u('cover'), calm: u('calm') };
+    const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), t: u('t'), cover: u('cover'), calm: u('calm'), warm: u('warm') };
     draw = () => {
       // clouds are soft: half of the CSS size is enough and keeps phones cool
       const k = Math.min(.5, 720 / Math.max(innerWidth, innerHeight));
       const w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-      gl.uniform2f(U.size, w, h); gl.uniform1f(U.t, sky.t); gl.uniform1f(U.cover, sky.cover); gl.uniform1f(U.calm, sky.calm);
+      gl.uniform2f(U.size, w, h); gl.uniform1f(U.t, sky.t); gl.uniform1f(U.cover, sky.cover); gl.uniform1f(U.calm, sky.calm); gl.uniform1f(U.warm, sky.warm);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   }
@@ -215,13 +223,13 @@ if (gl) {
 if (!draw) {
   // no WebGL: still light blue areas, then a white mist over them
   canvas.style.background = 'radial-gradient(60% 45% at 20% 25%, #d5e6f6, transparent), radial-gradient(55% 50% at 85% 70%, #d9e8f7, transparent), #fbfdff';
-  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; };
+  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; root.style.background = `rgb(${[245, 248, 252].map((c, i) => Math.round(c + ([253, 226, 206][i] - c) * sky.warm))})`; };
 }
 
 const moves = {};
 const ease = x => x * x * (3 - 2 * x);
-function go(name, to, seconds, delay = 0) {
-  moves[name] = { from: null, to, seconds, at: performance.now() / 1000 + delay };
+function go(name, to, seconds, delay = 0, curve = ease) {
+  moves[name] = { from: null, to, seconds, curve, at: performance.now() / 1000 + delay };
 }
 let last = 0, shown = 0;
 function step(now) {
@@ -229,7 +237,7 @@ function step(now) {
     if (now < m.at) continue;
     if (m.from === null) m.from = sky[name];
     const x = Math.min(1, (now - m.at) / m.seconds);
-    sky[name] = m.from + (m.to - m.from) * ease(x);
+    sky[name] = m.from + (m.to - m.from) * m.curve(x);
     if (x === 1) delete moves[name];
   }
   draw();
@@ -289,13 +297,14 @@ $('form').addEventListener('submit', async e => {
   document.activeElement.blur();               // closes the phone keyboard
   root.classList.add('asleep');
   go('cover', 1, 4.2, .3); go('calm', 1, 3, 2.8);   // words are gone at 3 s, the clouds are full at 4.5 s
+  go('warm', 1, 26, 2.6, x => 1 - (1 - x) ** 1.6);               // the sunset: quicker at first, then slower and slower
   try {
-    await Promise.all([(window.__send || send)(contact), wait(still.matches ? 1500 : 4500)]);
+    await Promise.all([(window.__send || send)(contact), wait(still.matches ? 1200 : 2250)]);
     root.classList.add('done');
     $('said').textContent = 'Спасибо, мы свяжемся';
     if (window.ym && window.YM_ID) ym(YM_ID, 'reachGoal', 'waitlist');
   } catch (err) {
-    go('cover', 0, 2.4); go('calm', 0, 1.6);   // the clouds part, the form comes back with the text in it
+    go('cover', 0, 2.4); go('calm', 0, 1.6); go('warm', 0, 1.6);   // the clouds part, the form comes back with the text in it
     root.classList.remove('asleep');
     sleeping = false;
     await wait(1200);

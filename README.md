@@ -1,10 +1,12 @@
 # sleep.kharlin.com
 
-Placeholder page of the sleep course (KHSC): one text, one field, the button «Жду». Plan and decisions: iCloud `life/work/KHSC (Kharlin Sleep Course)/KHSC_waitlist_plan.md`.
+Placeholder page of the sleep course: one text, one field, the button «Жду».
 
-- `index.html` – the whole page: CSS, the clouds (one WebGL shader), sending. No libraries, no build.
+- `index.html` – the whole page: CSS, the clouds and the sunset (one WebGL shader), sending. No libraries, no build.
 - `privacy.html` – how the contacts are handled.
 - Contacts go to `POST https://meqbot.kharlin.com/api/waitlist` (repo `sleep_bot`, package `waitlist`). It accepts calls only from https://sleep.kharlin.com. The rules for a contact are in both places: `clean()` here and `Contact.parse()` there.
 - `?from=pdf` in the address is saved with the contact as its source.
+
+The site is served by the bot's VPS. After a change is in `main`: `bash ~/reps-p/sleep_bot/deploy/prod/site.sh` on the Mac.
 
 Open it locally: `python3 -m http.server 8123`, then http://localhost:8123. Sending fails there, unless the server is started with `SITE_ORIGIN=http://localhost:8123` and `API` points to it.
