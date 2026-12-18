@@ -82,13 +82,27 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
   #thanks, .done #thanks { transform: none; filter: saturate(.6); transition: opacity 1.5s; }
 }
 </style>
+<!-- Yandex.Metrika counter -->
+<script>
+(function(m,e,t,r,i,k,a){
+m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115196622', 'ym');
+
+ym(115196622, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
+<noscript><div><img src="https://mc.yandex.ru/watch/115196622" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
   <h1 id="text">Качественный сон скоро будет начинаться тут. Оставьте свой email или Телеграм&nbsp;ник, и&nbsp;мы свяжемся, когда будет готово</h1>
   <form id="form" novalidate>
     <div class="field puff">
+      <!-- ym-disable-keys: what people type here must not get into Metrika -->
       <input id="contact" name="contact" class="ym-disable-keys" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" aria-label="Email или Телеграм ник" aria-describedby="hint" placeholder="email или @ник">
       <button>Жду</button>
     </div>
@@ -306,7 +320,7 @@ $('form').addEventListener('submit', async e => {
     await Promise.all([(window.__send || send)(contact), wait(still.matches ? 1200 : 2250)]);
     root.classList.add('done');
     $('said').textContent = 'Спасибо, мы свяжемся';
-    if (window.ym && window.YM_ID) ym(YM_ID, 'reachGoal', 'waitlist');
+    if (window.ym) ym(115196622, 'reachGoal', 'waitlist');
   } catch (err) {
     go('cover', 0, 2.4); go('calm', 0, 1.6); go('warm', 0, 1.6);   // the clouds part, the form comes back with the text in it
     root.classList.remove('asleep');
