@@ -61,7 +61,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-o
 #hint { position: absolute; top: 100%; left: 0; right: 0; text-wrap: balance; margin-top: .7rem; font-size: .9375rem; line-height: 1.45; opacity: 0; transition: opacity .6s; }
 #hint.on { opacity: 1; }
 .trap { position: absolute; left: -999rem; }
-.consent { position: fixed; left: 0; right: 0; bottom: max(1.25rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; line-height: 1.4; padding: 0 1.75rem; }
+.consent { position: fixed; left: 0; right: 0; bottom: max(1.25rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; line-height: 1.4; text-wrap: balance; padding: 0 1.75rem; }
 .consent a { color: var(--ghost); text-decoration: none; transition: color .6s; }
 .consent a:hover, .consent a:focus-visible { color: var(--soft); }
 
@@ -153,8 +153,10 @@ let nightFor = '', flares = [];
 function drawNight() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
   nightFor = w + 'x' + h;
-  const box = (e, m) => { const b = document.querySelector(e).getBoundingClientRect(); return (x, y) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) / m; };
-  const fromText = box('main', 70), fromLink = box('.consent a', 24);
+  // the stars go on behind the text as everywhere, only no bright one sits right on a letter
+  const rects = [...document.querySelectorAll('#text .puff, button, .consent a')].map(e => e.getBoundingClientRect());
+  const main = document.querySelector('main').getBoundingClientRect();
+  const on = (b, x, y, m) => x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m;
   const layers = [...night.querySelectorAll('canvas')].map(c => { c.width = w * dpr; c.height = h * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr); return g; });
   flares = [];
   let seed = 42;
@@ -167,10 +169,10 @@ function drawNight() {
     if (keep > .38 + .62 * Math.exp(-band * band * 5)) continue;
     let f = .15 / (u + .03);                                                          // brightness: twice as bright = half as many
     f *= 1 - .35 * y / h;                                                               // the air near the horizon dims them
-    f = Math.min(f, .2 + 2.2 * Math.min(1, fromText(x, y)) ** 2, .12 + 4 * fromLink(x, y));  // near the letters only the faintest: no false dots and commas
+    if (f > .3 && rects.some(b => on(b, x, y, b.height > 25 ? -2 : 1))) continue;        // a line box is higher than its letters
     const c = f < .3 ? '214,222,245' : tint < .4 ? '196,212,255' : tint < .8 ? '240,243,255' : tint < .94 ? '255,240,220' : '255,214,176';
     const g = layers[f > .45 ? 1 + (group > .5) : 0];
-    if (f > .35 && fromText(x, y) > .5 && fromLink(x, y) > 1) flares.push([x, y, c]);
+    if (f > .35 && !on(main, x, y, 35)) flares.push([x, y, c]);
     if (f > .9) {                                                                       // the brightest have a soft glow
       const R = 2 + f * 1.1, glow = g.createRadialGradient(x, y, 0, x, y, R);
       glow.addColorStop(0, `rgba(${c},.42)`); glow.addColorStop(.35, `rgba(${c},.11)`); glow.addColorStop(1, `rgba(${c},0)`);
