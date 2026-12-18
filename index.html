@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Качественный сон</title>
+<meta name="description" content="Качественный сон скоро будет начинаться тут.">
+<meta name="theme-color" content="#eef4fa">
+<link rel="canonical" href="https://sleep.kharlin.com/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sleep.kharlin.com/">
+<meta property="og:title" content="Качественный сон">
+<meta property="og:description" content="Скоро будет начинаться тут">
+<meta property="og:image" content="https://sleep.kharlin.com/assets/og.jpg">
+<link rel="preload" href="assets/geologica-cyrillic-300.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-cyrillic-300.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Geologica; font-weight: 300; font-display: swap; src: url(assets/geologica-latin-300.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+:root {
+  --page: #eef4fa;
+  --ink: #465467;
+  --soft: #64738a;   /* placeholder */
+  --line: #b3c3d6;
+  --ghost: #ccd9e7;  /* the consent link: almost the page itself, on purpose */
+  --cloud: #ffffff;  /* what the words turn into */
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); } html, body { height: 100%; }
+body {
+  min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 33rem); justify-content: center; align-items: center; overflow: hidden auto;
+  padding: max(2rem, env(safe-area-inset-top)) 1.75rem max(4rem, env(safe-area-inset-bottom));
+  font: 300 1.375rem/1.6 Geologica, "Segoe UI", system-ui, sans-serif; color: var(--ink);
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+main { min-width: 0; }
+h1 { font: inherit; text-wrap: pretty; }
+
+form { position: relative; margin-top: 2.75rem; }
+.field { display: flex; align-items: baseline; border-bottom: 1px solid var(--line); transition: border-color .6s; }
+.field:focus-within { border-color: var(--ink); }
+input, button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: .6rem 0; }
+#contact { flex: 1; min-width: 0; outline: 0; caret-color: var(--soft); }
+#contact::placeholder { color: var(--soft); opacity: .75; }
+button { padding-left: 1.25rem; cursor: pointer; transition: opacity .5s; }
+button:hover { opacity: .6; }
+button:focus-visible, a:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+#hint { position: absolute; top: 100%; left: 0; right: 0; text-wrap: balance; margin-top: .7rem; font-size: .9375rem; line-height: 1.45; opacity: 0; transition: opacity .6s; }
+#hint.on { opacity: 1; }
+.trap { position: absolute; left: -999rem; }
+.consent { position: fixed; left: 0; right: 0; bottom: max(1.25rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; line-height: 1.4; padding: 0 1.75rem; }
+.consent a { color: var(--ghost); text-decoration: none; transition: color .6s; }
+.consent a:hover, .consent a:focus-visible { color: var(--soft); }
+
+/* falling asleep: every word loses focus, pales and floats up like a puff; back the same way if sending fails */
+.puff { display: inline-block; transition: transform 1.2s ease-out, filter 1.2s ease-out, opacity 1.2s ease-out, color 1.2s; }
+.asleep .puff {
+  color: var(--cloud); opacity: 0; filter: blur(14px);
+  transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r));
+  transition: transform 3s cubic-bezier(.3,.1,.4,1) var(--d), filter 2.3s ease-in var(--d), opacity 1.9s ease-in calc(var(--d) + .4s), color 1.5s ease-in var(--d);
+}
+.field.puff { display: flex; }
+.asleep .field.puff { transform: translateY(-1.5rem) scale(1.06); }
+.asleep main, .asleep .consent { pointer-events: none; }
+.asleep main { visibility: hidden; transition: visibility 0s 4s; }
+.consent { transition: opacity 1.5s; }
+.asleep .consent { opacity: 0; visibility: hidden; transition: opacity 1.5s, visibility 0s 1.5s; }
+
+#thanks { position: fixed; inset: 0; display: grid; place-items: center; font-size: 3.25rem; opacity: 0; filter: blur(16px) saturate(.55); transform: translateY(.75rem) scale(.92); transition: opacity 2.4s ease, filter 2.4s ease, transform 4s ease-out; pointer-events: none; }
+.done #thanks { opacity: .85; filter: blur(0) saturate(.55); transform: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 30rem) { body { font-size: 1.25rem; } }
+@media (max-height: 26rem) { .consent { position: static; margin-top: 3.5rem; } body { padding-bottom: 1rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .puff, .asleep .puff, .asleep .field.puff { transform: none; filter: none; transition: opacity 1.2s; }
+  #thanks, .done #thanks { transform: none; filter: saturate(.55); transition: opacity 1.5s; }
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <h1 id="text">Качественный сон скоро будет начинаться тут. Оставьте свой email или Телеграм&nbsp;ник, и&nbsp;мы свяжемся, когда будет готово</h1>
+  <form id="form" novalidate>
+    <div class="field puff">
+      <input id="contact" name="contact" class="ym-disable-keys" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="send" aria-label="Email или Телеграм ник" aria-describedby="hint" placeholder="email или @ник">
+      <button>Жду</button>
+    </div>
+    <label class="trap" aria-hidden="true">Не заполняйте <input id="website" name="website" tabindex="-1" autocomplete="off"></label>
+    <p id="hint" role="status"></p>
+  </form>
+</main>
+<p class="consent"><a href="privacy.html">Нажимая «Жду», вы соглашаетесь на обработку данных</a></p>
+<div id="thanks" aria-hidden="true"><span>🙏</span></div>
+<p id="said" class="sr" role="status"></p>
+
+<script>
+'use strict';
+const API = 'https://meqbot.kharlin.com/api/waitlist';
+const $ = id => document.getElementById(id);
+const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- words ---------- */
+const text = $('text');
+const words = text.textContent.split(/( +)/);
+text.textContent = '';
+for (const w of words) {
+  if (!w.trim()) { text.append(w); continue; }
+  const s = document.createElement('span');
+  s.className = 'puff'; s.textContent = w; text.append(s);
+}
+document.querySelectorAll('#text .puff').forEach(s => {
+  s.style.setProperty('--x', (Math.random() * 5 - 2.5).toFixed(2) + 'rem');
+  s.style.setProperty('--y', (-2 - Math.random() * 4).toFixed(2) + 'rem');
+  s.style.setProperty('--r', (Math.random() * 10 - 5).toFixed(1) + 'deg');
+  s.style.setProperty('--d', (Math.random() * .7).toFixed(2) + 's');
+});
+
+/* ---------- sky ---------- */
+const FRAG = `
+precision highp float;
+uniform vec2 size; uniform float t, cover, calm;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+}
+const mat2 R = mat2(.8, .6, -.6, .8);
+float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * noise(p); p = R * p * 2.03 + 7.1; a *= .5; } return s / .97; }
+// soft round puffs: the nearest of scattered balls, smoothed, so there are no creases
+float puffs(vec2 p){
+  vec2 i = floor(p), f = fract(p); float s = 0.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
+    vec2 g = vec2(x, y), c = g + .5 + .42 * (vec2(hash(i + g), hash(i + g + 31.7)) - .5) * 2. - f;
+    s += exp(-5.5 * dot(c, c));
+  }
+  return 1. - exp(-1.25 * s);
+}
+float cloud(vec2 p, vec2 w){
+  vec2 q = p + w;
+  float big = fbm(q * .9);
+  float heap = puffs(q * 1.15) * .5 + puffs(R * q * 2.3 + 4.1) * .3 + puffs(R * R * q * 4.7 + 9.2) * .2;
+  return big * .5 + heap * .55;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / size;
+  float unit = min(size.x, size.y * .9);
+  vec2 p = (gl_FragCoord.xy - size * .5) / max(unit, size.y * .55) * 2.1;
+  float edge = length((uv - .5) * vec2(1.5, 1.7));          // 0 in the middle, about 1 at the edges
+  vec2 drift = vec2(t * .022, -t * .006);
+  vec2 w = vec2(fbm(p * .8 + drift * 1.5), fbm(p * .8 + 5.2 - drift)) * .55;
+
+  // everything is white and light blue; "calm" = the clouds have arrived: whiter and softer, never darker
+  vec3 white = vec3(.992, .996, 1.);
+  vec3 blue  = vec3(.835, .902, .965);
+  vec3 lit   = white;
+  vec3 shade = mix(vec3(.760, .840, .922), vec3(.800, .874, .948), calm);
+
+  // before the click: large blurred light blue areas on white, hardly moving
+  float d0 = fbm(p * .42 + drift * .8 + w * .35);
+  vec3 col = mix(white, blue, smoothstep(.34, .74, d0) * .85);
+
+  // two layers come from the edges: a far one, then a near, bigger and quicker one
+  for (int k = 0; k < 2; k++){
+    float fk = float(k);
+    float c = clamp(cover * 1.45 - fk * .45, 0., 1.);
+    vec2 in_ = (uv - .5) * (1. - c) * 1.3;                      // they slide inwards
+    vec2 q = (p + in_) * (1.15 - fk * .42) + drift * (1. + fk * .9) + fk * 13.7;
+    float d = cloud(q, w * (1. - fk * .25));
+    float up = cloud(q + vec2(-.12, .22), w * (1. - fk * .25)); // light from above, a little from the left
+    float lim = mix(1.18, -.12, c) - (edge - .45) * .55 * (1. - c * .6);
+    float a = smoothstep(lim, lim + .42, d) * (k == 0 ? .95 : .9);
+    float l = clamp(.56 + (d - up) * 1.85 + (d - .55) * .5, 0., 1.);
+    col = mix(col, mix(shade, lit, l), a);
+  }
+  // slow breath: 5 s in, 5 s out
+  col = mix(col, white, (.10 + .07 * sin(t * .628)) * calm);
+  col += (hash(gl_FragCoord.xy + fract(t)) - .5) / 180.;
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+const sky = { cover: 0, calm: 0, t: Math.random() * 400 };
+const canvas = $('sky');
+const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+let draw = null;
+
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(pr);
+  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
+    const a = gl.getAttribLocation(pr, 'a');
+    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), t: u('t'), cover: u('cover'), calm: u('calm') };
+    draw = () => {
+      // clouds are soft: half of the CSS size is enough and keeps phones cool
+      const k = Math.min(.5, 720 / Math.max(innerWidth, innerHeight));
+      const w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      gl.uniform2f(U.size, w, h); gl.uniform1f(U.t, sky.t); gl.uniform1f(U.cover, sky.cover); gl.uniform1f(U.calm, sky.calm);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  }
+}
+if (!draw) {
+  // no WebGL: still light blue areas, then a white mist over them
+  canvas.style.background = 'radial-gradient(60% 45% at 20% 25%, #d5e6f6, transparent), radial-gradient(55% 50% at 85% 70%, #d9e8f7, transparent), #fbfdff';
+  draw = () => { canvas.style.opacity = 1 - .6 * sky.cover; };
+}
+
+const moves = {};
+const ease = x => x * x * (3 - 2 * x);
+function go(name, to, seconds, delay = 0) {
+  moves[name] = { from: null, to, seconds, at: performance.now() / 1000 + delay };
+}
+let last = 0, shown = 0;
+function step(now) {
+  for (const [name, m] of Object.entries(moves)) {
+    if (now < m.at) continue;
+    if (m.from === null) m.from = sky[name];
+    const x = Math.min(1, (now - m.at) / m.seconds);
+    sky[name] = m.from + (m.to - m.from) * ease(x);
+    if (x === 1) delete moves[name];
+  }
+  draw();
+}
+function loop(ms) {
+  requestAnimationFrame(loop);
+  const now = ms / 1000, dt = Math.min(.1, now - last);
+  last = now;
+  const busy = Object.keys(moves).length > 0;
+  if (!still.matches) sky.t += dt * (1 + 5 * sky.cover * (1 - sky.calm)); // the clouds hurry in, then slow down
+  if (!busy && now - shown < 1 / 31) return;  // 30 frames are enough for a quiet sky
+  if (still.matches && !busy && shown && canvas.dataset.w == innerWidth + 'x' + innerHeight) return;
+  canvas.dataset.w = innerWidth + 'x' + innerHeight;
+  shown = now; step(now);
+}
+if (!window.__manual) requestAnimationFrame(loop);
+canvas.addEventListener('webglcontextlost', () => { draw = () => {}; });
+
+/* ---------- contact ---------- */
+/** The contact as the server keeps it, or null. The server checks it again by the same rules. */
+function clean(raw) {
+  const s = raw.trim();
+  if (/^[\p{L}\p{N}][\p{L}\p{N}._%+-]*@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)*\.\p{L}{2,}$/u.test(s)) return s.toLowerCase();
+  const nick = s.replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i, '').replace(/^@/, '').replace(/\/$/, '');
+  return /^[a-z][a-z0-9_]{3,31}$/i.test(nick) ? '@' + nick.toLowerCase() : null;
+}
+
+class Refused extends Error {}
+async function send(contact) {
+  const source = new URLSearchParams(location.search).get('from');
+  const body = JSON.stringify({ contact, source, website: $('website').value });
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(10000) });
+      if (r.ok) return;
+      if (r.status >= 400 && r.status < 500) throw new Refused(String(r.status));
+      throw new Error(String(r.status));
+    } catch (e) {
+      if (e instanceof Refused || i === 3) throw e;
+      await wait(i * 1500);
+    }
+  }
+}
+
+const hint = $('hint'), input = $('contact');
+function say(msg) { if (msg) hint.textContent = msg; hint.classList.toggle('on', !!msg); input.setAttribute('aria-invalid', !!msg); }
+input.addEventListener('input', () => say(''));
+
+let sleeping = false;
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sleeping) return;
+  const contact = clean(input.value);
+  if (!contact) { say(input.value.trim() ? 'Проверьте: нужен email или ник, например @anna' : 'Сначала email или ник'); input.focus(); return; }
+  say('');
+  sleeping = true;
+  document.activeElement.blur();               // closes the phone keyboard
+  root.classList.add('asleep');
+  go('cover', 1, 4.2, .3); go('calm', 1, 3, 2.8);   // words are gone at 3 s, the clouds are full at 4.5 s
+  try {
+    await Promise.all([(window.__send || send)(contact), wait(still.matches ? 1500 : 4500)]);
+    root.classList.add('done');
+    $('said').textContent = 'Спасибо, мы свяжемся';
+    if (window.ym && window.YM_ID) ym(YM_ID, 'reachGoal', 'waitlist');
+  } catch (err) {
+    go('cover', 0, 2.4); go('calm', 0, 1.6);   // the clouds part, the form comes back with the text in it
+    root.classList.remove('asleep');
+    sleeping = false;
+    await wait(1200);
+    say(err.message === '400' ? 'Проверьте: нужен email или ник, например @anna'
+      : err.message === '429' ? 'Слишком много попыток, попробуйте позже'
+      : 'Не получилось отправить, попробуйте еще раз');
+  }
+});
+</script>
+</body>
+</html>
